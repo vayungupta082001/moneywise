@@ -13,7 +13,6 @@ MoneyWise lets you log money you receive and spend, shows where it goes, and tel
   <img src="docs/screenshots/m2_home.png" width="240" alt="Dashboard on phone">
   <img src="docs/screenshots/m3_history.png" width="240" alt="History on phone">
   <img src="docs/screenshots/m1_errors.png" width="240" alt="Form validation">
-  <img src="docs/screenshots/m_dues.png" width="240" alt="Dues on phone">
 </p>
 
 ## Features
@@ -46,6 +45,37 @@ MoneyWise lets you log money you receive and spend, shows where it goes, and tel
 - No-spend streak
 - Money coach: tips based on your own entries, such as how much cutting your top category would save towards your goal. It's rule-based and runs in the browser, so no API keys are needed.
 - Backup and restore (JSON), CSV export, and sample data for testing
+
+## Screenshots
+
+### How to use guide
+Opens automatically the first time, and any time from the **?** button. Each step has a "Show me" button that takes you to that screen.
+
+<p>
+  <img src="docs/screenshots/m_guide.png" width="260" alt="Guide: welcome step">
+  <img src="docs/screenshots/m_guide_dues.png" width="260" alt="Guide: Dues step">
+</p>
+
+### Dues (lent and borrowed money)
+Owed to you vs. you owe, a per-person summary, overdue warnings, part payments and settling.
+
+![Dues tab](docs/screenshots/d_dues.png)
+
+<p>
+  <img src="docs/screenshots/m_dues.png" width="260" alt="Dues on phone">
+  <img src="docs/screenshots/m_dues_add.png" width="260" alt="Adding money lent to a friend">
+</p>
+<p>
+  <img src="docs/screenshots/m_dues_payment.png" width="420" alt="Recording a part payment">
+</p>
+
+### Notifications and badges
+The daily check-in, badge unlocks and level-ups land in the inbox. Badges show progress towards the next one.
+
+<p>
+  <img src="docs/screenshots/m_notifications.png" width="260" alt="Notifications inbox">
+  <img src="docs/screenshots/d_badges.png" width="300" alt="Badges and levels">
+</p>
 
 ### How the numbers work
 
