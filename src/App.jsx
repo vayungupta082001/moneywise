@@ -49,6 +49,8 @@ export default function App() {
   const [modal, setModal] = useState(null); // add | edit | debt-add | debt-edit | notifications | help
   const [toast, setToast] = useState(null);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [oldTab, setOldTab] = useState(false);
+  const dataRef = useRef(data);
   const toastTimer = useRef(null);
   const tourShown = useRef(false);
   const tick = useDayTick();
@@ -59,6 +61,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    dataRef.current = data;
     if (!save(data)) queueMicrotask(() => setSaveFailed(true));
   }, [data]);
 
@@ -66,13 +69,24 @@ export default function App() {
     const onStorage = (e) => {
       if (e.key !== STORAGE_KEY || !e.newValue) return;
       try {
-        const incoming = sanitize(JSON.parse(e.newValue));
-        // Keep fields an older version in another tab doesn't know about
-        setData((d) => ({ ...d, ...incoming, tourSeen: d.tourSeen || incoming.tourSeen }));
+        const raw = JSON.parse(e.newValue);
+        // Written by an older version of the app in another tab: don't let it wipe newer data
+        if (!('debts' in raw)) {
+          setOldTab(true);
+          return;
+        }
+        const incoming = sanitize(raw);
+        setData((d) => ({ ...incoming, tourSeen: d.tourSeen || incoming.tourSeen }));
       } catch { /* ignore */ }
     };
+    // Coming back to this tab: make sure storage has this tab's (newer) data
+    const onVisible = () => document.visibilityState === 'visible' && save(dataRef.current);
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [setData]);
 
   const notify = useCallback((text, action) => {
@@ -274,6 +288,12 @@ export default function App() {
         </div>
       </header>
 
+      {oldTab && (
+        <div className="banner" role="status">
+          MoneyWise is open in another tab with an older version. Close that tab so it doesn't overwrite your data.{' '}
+          <button className="link" onClick={() => { save(dataRef.current); setOldTab(false); }}>Done</button>
+        </div>
+      )}
       {(warning || saveFailed) && (
         <div className="banner" role="status">
           {saveFailed ? 'Your browser is blocking storage (private mode or full), so entries may not be saved after refresh.' : warning}
