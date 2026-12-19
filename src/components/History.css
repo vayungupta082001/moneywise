@@ -1,0 +1,31 @@
+.history { display: flex; flex-direction: column; gap: 12px; }
+.filters { display: flex; flex-direction: column; gap: 10px; }
+.filter-toggle.has { background: var(--ink); color: #fff; }
+.quick { display: flex; gap: 6px; overflow-x: auto; }
+.filter-grid { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
+.filter-grid.open { display: grid; }
+.filter-grid label { display: flex; flex-direction: column; gap: 4px; }
+.filter-grid .clear { grid-column: 1 / -1; justify-self: start; }
+.summary-bar { display: flex; gap: 14px; font-size: 0.85rem; font-weight: 700; padding: 0 4px; }
+.summary-bar span:first-child { color: var(--muted); margin-right: auto; }
+.day-head { font-family: var(--font); font-size: 0.8rem; color: var(--muted); font-weight: 700; padding: 4px 4px 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.entries { list-style: none; margin: 0; padding: 4px; }
+.entry { display: flex; align-items: center; border-radius: 12px; }
+.entry + .entry { border-top: 1px solid var(--line); }
+.entry-main { flex: 1; display: flex; align-items: center; gap: 12px; background: none; border: 0; text-align: left; padding: 10px 8px; min-width: 0; border-radius: 12px; }
+.entry-main:hover { background: #faf8f3; }
+.entry-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; font-size: 1.15rem; background: color-mix(in srgb, var(--c) 16%, white); }
+.entry-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.entry-cat { font-weight: 600; }
+.entry-note { color: var(--muted); font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-amt { font-weight: 700; font-family: var(--font-head); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entry-amt.in { color: var(--in); }
+.entry-amt.out { color: var(--ink); }
+.entry-actions { display: flex; }
+.entry-actions .icon-btn { width: 36px; font-size: 0.9rem; opacity: 0.6; }
+.entry-actions .icon-btn:hover { opacity: 1; }
+
+@media (min-width: 760px) {
+  .filter-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .filter-toggle { display: none; }
+}

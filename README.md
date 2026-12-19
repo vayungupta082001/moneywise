@@ -1,0 +1,109 @@
+# MoneyWise
+
+A pocket money and savings tracker for students, built for IAIB 2026 (BUILD - Financial Literacy).
+
+**Live app:** <add link>
+**Demo video:** <add link>
+
+MoneyWise lets you log money you receive and spend, shows where it goes, and tells you how much to save each day to reach a goal by a set date. There's no login and nothing is sent to a server. All data is saved in your browser.
+
+![Dashboard](docs/screenshots/d1_home.png)
+
+<p>
+  <img src="docs/screenshots/m2_home.png" width="240" alt="Dashboard on phone">
+  <img src="docs/screenshots/m3_history.png" width="240" alt="History on phone">
+  <img src="docs/screenshots/m1_errors.png" width="240" alt="Form validation">
+</p>
+
+## Features
+
+**Add entries:** date, money in or out, category, amount and an optional note. The form rejects empty fields, zero or negative amounts, more than 2 decimal places, dates that don't exist (like 30 Feb), future dates, and categories that don't match the entry type.
+
+**History:** all entries, newest first, grouped by day. Saved in localStorage so they stay after a refresh.
+
+**Edit and delete:** tap an entry to edit it, or delete it (with undo). Totals, charts, goal progress and alerts update straight away.
+
+**Search and filters:** search by note, category or amount, and filter by type, category and date range. Quick buttons for this week and this month.
+
+**Goal and dashboard:** set a goal with a name, target amount and date. The dashboard shows total received, total spent, balance, spending by category (donut chart), the last 7 days (bar chart) and a progress bar for the goal.
+
+**Smart alerts**, which change with the data:
+- Daily amount needed to reach the goal, e.g. "Save ₹55 a day to reach your goal in 20 days."
+- Biggest spending category, e.g. "Snacks are 45% of your spending."
+- Whether you're on track at your recent pace
+- No entries for 3 or more days
+- This week's spending compared with last week
+- Negative balance and budget warnings
+
+### Extras
+
+- Monthly budget with a per-day limit for the rest of the month
+- No-spend streak
+- Badges (first entry, 10 entries, 25% / 50% / 100% of goal, and more)
+- Money coach: tips based on your own entries, such as how much cutting your top category would save towards your goal. It's rule-based and runs in the browser, so no API keys are needed.
+- Backup and restore (JSON), CSV export, and sample data for testing
+
+### How the numbers work
+
+- Savings = money received − money spent
+- Daily target = (goal − savings) ÷ days left, rounded up to the next rupee
+- Category share = category spending ÷ total spending
+- "This week" = today and the 6 days before it
+
+## Problems with other apps that this tries to fix
+
+Before building, I looked at existing pocket money and expense apps and why people stop using them.
+
+1. **Logging takes too long.** The amount field opens focused, the last category is remembered, and "Save & add another" lets you log several entries quickly.
+2. **They need a bank or UPI account.** Most school students don't have one. MoneyWise works with cash and needs no account.
+3. **Privacy.** Many apps upload your data, especially the ones with AI features. Here everything stays on the device.
+4. **Offline apps lose data** when the browser is cleared. There's a one-tap backup and restore.
+5. **Goals show a percentage but no plan.** MoneyWise gives a daily target and tells you if you'll fall short.
+6. **Date bugs.** `toISOString()` converts to UTC, so in India anything logged before 5:30 AM shows up under the previous day. MoneyWise uses local dates.
+7. **Rounding errors.** Amounts are stored in paise as whole numbers, so ₹0.10 + ₹0.20 is exactly ₹0.30.
+
+## Tech
+
+- React 19 + Vite
+- Recharts for charts
+- localStorage for saving data
+- Plain CSS, one file per component
+
+```
+src/
+  lib/          dates, money, validation, finance logic, storage, sample data
+  components/   Dashboard, Charts, History, EntryForm, GoalPanel, Modal (+ CSS)
+tests/          unit tests for the calculations and validation
+```
+
+## Running it
+
+```bash
+npm install
+npm run dev
+npm test
+npm run build
+```
+
+Deployed with GitHub Pages using the workflow in `.github/workflows/deploy.yml`.
+
+## Tools and libraries used
+
+- AI: Claude (Anthropic), used for research, writing code and tests
+- React, React DOM
+- Recharts
+- Vite, @vitejs/plugin-react
+- oxlint
+- Node.js test runner, Playwright (testing)
+- Google Fonts: Bricolage Grotesque, DM Sans
+- GitHub Pages (hosting)
+
+No API keys or passwords are used. All sample data is made up.
+
+## Future plans
+
+- Recurring pocket money entries
+- More than one goal at a time
+- Installable app (PWA) with reminders
+- Hindi and Bengali
+- Optional cloud backup with Firebase

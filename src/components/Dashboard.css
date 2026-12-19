@@ -1,0 +1,58 @@
+.dash-grid, .plan { display: grid; gap: 14px; margin-top: 14px; }
+.pill { background: #eef9d6; color: #2f4a05; border-radius: 99px; padding: 3px 10px; font-weight: 700; font-size: 0.8rem; }
+.hero { background: radial-gradient(120% 140% at 100% 0%, #1f6b4d 0%, var(--brand) 55%); color: #fff; border-radius: 22px; padding: 18px; position: relative; overflow: hidden; }
+.hero::after { content: '₹'; position: absolute; right: -10px; bottom: -48px; font-size: 11rem; font-family: var(--font-head); font-weight: 800; color: rgba(200, 241, 105, 0.08); pointer-events: none; }
+.hero-label { display: block; font-size: 0.78rem; opacity: 0.75; margin-bottom: 2px; }
+.hero-balance { font-family: var(--font-head); font-size: 2.3rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--accent); }
+.hero-balance.neg { color: #ffb3a1; }
+.hero-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.hero-split > div { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 10px 12px; }
+.hero-split strong { font-family: var(--font-head); font-size: 1.15rem; }
+.hero-split .in-text { color: #9ff0c4; }
+.hero-split .out-text { color: #ffc2ad; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.hchip { font-size: 0.76rem; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 99px; }
+.hchip.warn { background: rgba(255, 193, 7, 0.25); }
+.hchip.bad { background: rgba(255, 99, 71, 0.35); }
+.hero-add { display: none; }
+.goal-card.empty { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.goal-nums { display: flex; align-items: baseline; gap: 4px; margin-bottom: 10px; }
+.goal-nums strong { font-family: var(--font-head); font-size: 1.6rem; }
+.goal-pct { margin-left: auto; font-weight: 800; font-family: var(--font-head); font-size: 1.1rem; color: var(--brand-2); }
+.progress { position: relative; height: 14px; background: #ece8de; border-radius: 99px; overflow: hidden; }
+.progress.slim { height: 8px; margin: 10px 0 6px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--brand-2), #3fb37a); border-radius: 99px; transition: width 0.5s cubic-bezier(.2,.8,.2,1); }
+.progress.done .progress-fill { background: linear-gradient(90deg, #3fb37a, #9ad94a); }
+.progress.warnp .progress-fill { background: var(--warn); }
+.progress.over .progress-fill { background: var(--bad); }
+.tick { position: absolute; top: 3px; bottom: 3px; width: 2px; background: rgba(0,0,0,0.12); border-radius: 2px; }
+.tick.hit { background: rgba(255,255,255,0.55); }
+.goal-meta { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 600; }
+.goal-meta .pill { margin-left: auto; }
+.alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 14px; background: #f5f3ee; border-left: 4px solid #9aa39e; }
+.alert p { font-weight: 600; font-size: 0.92rem; }
+.alert .alert-sub { font-weight: 400; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.alert-icon { font-size: 1.15rem; line-height: 1.3; }
+.alert.info { background: #eef4ff; border-color: #3d7be0; }
+.alert.good { background: #eaf7ef; border-color: var(--in); }
+.alert.warn { background: #fff6e3; border-color: #e5a823; }
+.alert.bad { background: #fdecea; border-color: var(--bad); }
+
+@media (min-width: 760px) {
+  .hero { display: grid; grid-template-columns: minmax(220px, 1fr) 1.5fr auto; align-items: center; gap: 14px 24px; padding: 24px 28px; }
+  .hero-main { grid-column: 1; grid-row: 1; }
+  .hero-split { grid-column: 2; grid-row: 1; }
+  .hero-add { grid-column: 3; grid-row: 1; position: relative; z-index: 1; }
+  .hero-chips { grid-row: 2; }
+  .hero-split { margin-top: 0; }
+  .hero-chips { grid-column: 1 / -1; margin-top: 0; }
+  .hero-chips:empty { display: none; }
+  .hero-add { display: inline-flex; background: var(--accent); color: var(--brand); }
+  .hero-balance { font-size: 2.6rem; }
+  .dash-grid, .plan { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 360px) {
+  .hero-balance { font-size: 2rem; }
+}

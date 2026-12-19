@@ -1,0 +1,17 @@
+.counter { font-size: 0.72rem; color: var(--muted); text-align: right; margin-top: -2px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: #f1eee6; padding: 4px; border-radius: 14px; gap: 4px; }
+.seg-btn { border: 0; background: none; padding: 10px; border-radius: 11px; font-weight: 700; color: var(--muted); min-height: 44px; }
+.seg-btn.on.out { background: var(--out); color: #fff; }
+.seg-btn.on.in { background: var(--in); color: #fff; }
+.amount-input { display: flex; align-items: center; border: 2px solid var(--line); border-radius: 14px; padding: 4px 14px; background: #fff; }
+.amount-input:focus-within { border-color: var(--brand-2); }
+.amount-input.bad { border-color: var(--bad); }
+.amount-input .rupee { font-family: var(--font-head); font-size: 1.8rem; font-weight: 700; color: var(--muted); }
+.amount-input input { border: 0 !important; box-shadow: none !important; font-family: var(--font-head); font-size: 2rem; font-weight: 700; padding: 4px 8px; min-height: 52px; }
+.amount-input.out input { color: var(--out); }
+.amount-input.in input { color: var(--in); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 12px; font-size: 0.85rem; font-weight: 600; min-height: 38px; }
+.chip.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, white); color: color-mix(in srgb, var(--c) 60%, black); }
+.date-row { display: flex; gap: 6px; align-items: center; }
+.date-row input { flex: 1; min-width: 0; }
