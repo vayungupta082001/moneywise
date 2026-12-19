@@ -1,0 +1,35 @@
+.level-card {
+  width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+}
+.level-card:hover { box-shadow: 0 2px 4px rgba(20, 30, 25, 0.06), 0 10px 26px rgba(20, 30, 25, 0.08); }
+.level-icon {
+  width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0; display: grid; place-items: center;
+  font-size: 1.7rem; background: linear-gradient(135deg, #eef9d6, #d7f0a8);
+}
+.level-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.level-name { font-family: var(--font-head); font-weight: 700; }
+.level-bar { height: 8px; border-radius: 99px; background: #ece8de; overflow: hidden; }
+.level-bar div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8fc93a, #5c8a0f); transition: width 0.5s; }
+
+.level-full { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.level-full > div { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.level-steps { list-style: none; padding: 0; margin: 0 0 14px; display: flex; justify-content: space-between; }
+.level-steps li { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.35; filter: grayscale(1); }
+.level-steps li.done { opacity: 1; filter: none; }
+.level-steps li span:first-child { font-size: 1.2rem; }
+
+.badges { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.badges li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 12px 6px; border-radius: 14px; background: #f5f3ee; }
+.badges li .b-icon { font-size: 1.6rem; filter: grayscale(1); opacity: 0.5; }
+.badges li.earned { background: #eef9d6; }
+.badges li.earned .b-icon { filter: none; opacity: 1; }
+.b-label { font-weight: 700; font-size: 0.8rem; line-height: 1.2; }
+.b-hint { font-size: 0.7rem; color: var(--muted); line-height: 1.25; }
+.badges li.earned .b-hint { color: #3d5a0a; font-weight: 700; }
+.b-prog { width: 70%; height: 4px; border-radius: 99px; background: #e2ddd1; overflow: hidden; margin-top: 2px; }
+.b-prog span { display: block; height: 100%; background: var(--brand-2); }
+
+@media (max-width: 360px) {
+  .badges { grid-template-columns: 1fr 1fr; }
+}

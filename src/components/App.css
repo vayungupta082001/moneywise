@@ -4,7 +4,7 @@
 .brand h1 { font-size: 1.2rem; }
 .brand p { font-size: 0.75rem; opacity: 0.75; }
 .tabs-top { display: none; }
-.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; align-items: center; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
 .bottom-nav button { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; color: var(--muted); padding: 6px 0; border-radius: 12px; }
 .bottom-nav button span { font-size: 1.15rem; filter: grayscale(1); opacity: 0.7; }
 .bottom-nav button.on { color: var(--brand); font-weight: 700; }
@@ -26,3 +26,24 @@
   .tabs-top button.on { background: rgba(255,255,255,0.12); color: #fff; }
   .add-top { margin-left: 10px; background: var(--accent) !important; color: var(--brand) !important; }
 }
+
+.top-actions { display: flex; gap: 6px; margin-left: auto; }
+.top-icon {
+  position: relative; width: 40px; height: 40px; border-radius: 12px; border: 0;
+  background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 1.05rem; font-weight: 800;
+  display: grid; place-items: center;
+}
+.top-icon:hover { background: rgba(255, 255, 255, 0.18); }
+.dot-count {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+  background: var(--out); color: #fff; font-size: 0.68rem; font-weight: 800; display: grid; place-items: center;
+  border: 2px solid var(--brand);
+}
+.welcome .link { margin-top: 2px; }
+
+@media (min-width: 760px) {
+  .tabs-top { margin-left: auto; }
+  .top-actions { margin-left: 10px; }
+}
+
+.toast.top { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }

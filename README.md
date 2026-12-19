@@ -13,6 +13,7 @@ MoneyWise lets you log money you receive and spend, shows where it goes, and tel
   <img src="docs/screenshots/m2_home.png" width="240" alt="Dashboard on phone">
   <img src="docs/screenshots/m3_history.png" width="240" alt="History on phone">
   <img src="docs/screenshots/m1_errors.png" width="240" alt="Form validation">
+  <img src="docs/screenshots/m_dues.png" width="240" alt="Dues on phone">
 </p>
 
 ## Features
@@ -37,9 +38,12 @@ MoneyWise lets you log money you receive and spend, shows where it goes, and tel
 
 ### Extras
 
+- **Dues (lent and borrowed money):** log money you lend to or borrow from friends, shops or the canteen. You can add a due date, record part payments, mark it settled, and see who owes whom by person. Overdue and upcoming dues show up in alerts and in the daily check-in. There's an optional switch to add the money to your in/out entries too.
+- **Notifications:** a bell with an inbox. Every day you get a check-in with today's savings target, missed logging days, budget left and dues coming up. Badge unlocks and level-ups show here too. You can also turn on a browser notification at a time you choose (it shows while the app is open in a tab).
+- **Badges and levels:** 18 badges for logging, saving, no-spend days, budgets and settling dues. Each badge gives XP, and XP takes you through 5 levels from Beginner to MoneyWise Master. You get a pop-up when you unlock a badge, and the Home screen shows your level and the next badge to aim for.
+- **How to use guide:** a step-by-step walkthrough that opens the first time you use the app, and any time from the ? button.
 - Monthly budget with a per-day limit for the rest of the month
 - No-spend streak
-- Badges (first entry, 10 entries, 25% / 50% / 100% of goal, and more)
 - Money coach: tips based on your own entries, such as how much cutting your top category would save towards your goal. It's rule-based and runs in the browser, so no API keys are needed.
 - Backup and restore (JSON), CSV export, and sample data for testing
 
@@ -71,9 +75,10 @@ Before building, I looked at existing pocket money and expense apps and why peop
 
 ```
 src/
-  lib/          dates, money, validation, finance logic, storage, sample data
-  components/   Dashboard, Charts, History, EntryForm, GoalPanel, Modal (+ CSS)
-tests/          unit tests for the calculations and validation
+  lib/          dates, money, validation, finance, debts, badges, notifications, storage, sample data
+  components/   Dashboard, Charts, History, EntryForm, GoalPanel, Debts, Badges,
+                NotificationPanel, Tour, Modal (each with its own CSS file)
+tests/          19 unit tests for the calculations, validation, badges, reminders and dues
 ```
 
 ## Running it

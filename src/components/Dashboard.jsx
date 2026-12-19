@@ -2,6 +2,7 @@ import { totals, goalStatus, buildAlerts, budgetStatus, noSpendStreak } from '..
 import { formatINR } from '../lib/money.js';
 import { formatDate } from '../lib/dates.js';
 import { CategoryChart, WeekChart } from './Charts.jsx';
+import { LevelCard } from './Badges.jsx';
 import './Dashboard.css';
 
 export function Alerts({ alerts }) {
@@ -74,7 +75,7 @@ export function GoalCard({ goal, entries, onOpen }) {
   );
 }
 
-export default function Dashboard({ data, onOpenGoal, onAdd }) {
+export default function Dashboard({ data, onOpenGoal, onOpenBadges, onAdd }) {
   const { entries, goal, budget } = data;
   const t = totals(entries);
   const alerts = buildAlerts(data);
@@ -113,6 +114,7 @@ export default function Dashboard({ data, onOpenGoal, onAdd }) {
         <div className="col">
           <GoalCard goal={goal} entries={entries} onOpen={onOpenGoal} />
           <Alerts alerts={alerts} />
+          <LevelCard data={data} onOpen={onOpenBadges} />
         </div>
         <div className="col">
           <CategoryChart entries={entries} />

@@ -3,7 +3,11 @@ import { categoryBelongsTo } from './categories.js';
 import { MAX_AMOUNT_PAISE } from './money.js';
 
 export const STORAGE_KEY = 'moneywise:v1';
-const EMPTY = { version: 1, entries: [], goal: null, budget: null, onboarded: false };
+export const DEFAULT_REMINDER = { enabled: true, time: '20:00', push: false };
+const EMPTY = {
+  version: 1, entries: [], goal: null, budget: null, onboarded: false,
+  debts: [], inbox: [], lastDigest: '', lastPush: '', seenBadges: null, reminder: DEFAULT_REMINDER, tourSeen: false,
+};
 
 export function newId() {
   return (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`);
@@ -30,7 +34,46 @@ export function sanitize(data) {
     ? { name: g.name.slice(0, 40), target: g.target, date: g.date, createdAt: Number(g.createdAt) || 0 }
     : null;
   const budget = Number.isInteger(data?.budget) && data.budget > 0 ? data.budget : null;
-  return { version: 1, entries, goal, budget, onboarded: !!data?.onboarded };
+  const debts = Array.isArray(data?.debts)
+    ? data.debts
+        .filter((d) => d && typeof d.id === 'string' && typeof d.person === 'string' && d.person.trim() &&
+          (d.direction === 'lent' || d.direction === 'borrowed') && Number.isInteger(d.amount) && d.amount > 0 &&
+          d.amount <= MAX_AMOUNT_PAISE && parseKey(d.date))
+        .map((d) => ({
+          id: d.id, person: d.person.trim().slice(0, 30), direction: d.direction, amount: d.amount, date: d.date,
+          due: parseKey(d.due) ? d.due : '', note: typeof d.note === 'string' ? d.note.slice(0, 60) : '',
+          settled: !!d.settled, createdAt: Number(d.createdAt) || 0,
+          payments: Array.isArray(d.payments)
+            ? d.payments.filter((p) => p && Number.isInteger(p.amount) && p.amount > 0 && parseKey(p.date))
+                .map((p) => ({ id: String(p.id || ''), amount: p.amount, date: p.date }))
+            : [],
+        }))
+    : [];
+  const inbox = Array.isArray(data?.inbox)
+    ? data.inbox
+        .filter((n) => n && typeof n.id === 'string' && typeof n.title === 'string' && parseKey(n.date))
+        .slice(0, 40)
+        .map((n) => ({
+          id: n.id, kind: String(n.kind || 'info'), icon: String(n.icon || '🔔').slice(0, 4),
+          title: n.title.slice(0, 80), text: String(n.text || '').slice(0, 400),
+          date: n.date, at: Number(n.at) || 0, read: !!n.read,
+        }))
+    : [];
+  const r = data?.reminder;
+  const reminder = r && typeof r === 'object'
+    ? { enabled: r.enabled !== false, time: /^\d{2}:\d{2}$/.test(r.time) ? r.time : DEFAULT_REMINDER.time, push: !!r.push }
+    : { ...DEFAULT_REMINDER };
+  const dateOrEmpty = (v) => (parseKey(v) ? v : '');
+  return {
+    version: 1, entries, goal, budget, onboarded: !!data?.onboarded,
+    debts,
+    inbox,
+    lastDigest: dateOrEmpty(data?.lastDigest),
+    lastPush: dateOrEmpty(data?.lastPush),
+    seenBadges: Array.isArray(data?.seenBadges) ? data.seenBadges.filter((x) => typeof x === 'string') : null,
+    reminder,
+    tourSeen: !!data?.tourSeen,
+  };
 }
 
 export function load() {
@@ -57,5 +100,5 @@ export function save(data) {
 }
 
 export function emptyData() {
-  return { ...EMPTY, onboarded: true };
+  return { ...EMPTY, onboarded: true, tourSeen: true };
 }

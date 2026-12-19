@@ -1,6 +1,7 @@
 import { addDays, daysBetween, inRange, lastNDaysRange, monthRange, todayKey, formatDate, weekday } from './dates.js';
 import { formatINR } from './money.js';
 import { getCategory } from './categories.js';
+import { dueReminders } from './debts.js';
 
 export function sortNewestFirst(entries) {
   return [...entries].sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1));
@@ -101,11 +102,12 @@ export function budgetStatus(budget, entries, today = todayKey()) {
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 // Alerts are recalculated on every render, so they always match the data.
-export function buildAlerts({ entries, goal, budget }, today = todayKey()) {
+export function buildAlerts({ entries, goal, budget, debts = [] }, today = todayKey()) {
   const alerts = [];
   if (!entries.length) {
     alerts.push({ id: 'empty', tone: 'info', icon: '👋', text: 'Add your first entry: your pocket money, or something you bought today.' });
     if (!goal) alerts.push({ id: 'nogoal', tone: 'info', icon: '🎯', text: 'Set a savings goal to see how much to save each day.' });
+    dueReminders(debts, today).slice(0, 2).forEach((r, i) => alerts.push({ id: `due${i}`, tone: r.overdue ? 'bad' : 'warn', icon: '🤝', text: r.text }));
     return alerts;
   }
 
@@ -164,6 +166,10 @@ export function buildAlerts({ entries, goal, budget }, today = todayKey()) {
   if (balance < 0)
     alerts.push({ id: 'neg', tone: 'bad', icon: '⚠️', text: `You've recorded ${formatINR(-balance)} more spending than money received. Missing some pocket money?` });
 
+  const dues = dueReminders(debts, today);
+  dues.slice(0, 2).forEach((r, i) => alerts.push({ id: `due${i}`, tone: r.overdue ? 'bad' : 'warn', icon: r.debt.direction === 'lent' ? '🤝' : '⏳', text: r.text }));
+  if (dues.length > 2) alerts.push({ id: 'duemore', tone: 'warn', icon: '📋', text: `${dues.length - 2} more dues need attention in the Dues tab.` });
+
   const last = entries.reduce((m, e) => (e.date > m ? e.date : m), '0000-00-00');
   const idle = daysBetween(last, today);
   if (idle >= 3)
@@ -195,27 +201,6 @@ export function buildAlerts({ entries, goal, budget }, today = todayKey()) {
   const pinned = alerts.filter((a) => a.id === 'goal' || a.id === 'share');
   const rest = alerts.filter((a) => a.id !== 'goal' && a.id !== 'share').sort((a, b) => order[a.tone] - order[b.tone]);
   return [...pinned, ...rest];
-}
-
-export function badges({ entries, goal, budget }, today = todayKey()) {
-  const gs = goalStatus(goal, entries, today);
-  const streak = noSpendStreak(entries, today);
-  const loggedDays = new Set(entries.map((e) => e.date)).size;
-  const prevEnd = addDays(monthRange(today).from, -1);
-  const prevMonth = { from: monthRange(prevEnd).from, to: prevEnd };
-  const prevSpent = totals(entries.filter((e) => inRange(e.date, prevMonth))).spent;
-  const prevHad = entries.some((e) => inRange(e.date, prevMonth));
-  return [
-    { id: 'first', icon: '🌱', label: 'First entry', earned: entries.length >= 1, hint: 'Log anything' },
-    { id: 'ten', icon: '📒', label: '10 entries', earned: entries.length >= 10, hint: `${Math.min(entries.length, 10)}/10` },
-    { id: 'days7', icon: '🗓️', label: 'Logged on 7 days', earned: loggedDays >= 7, hint: `${Math.min(loggedDays, 7)}/7 days` },
-    { id: 'goalset', icon: '🎯', label: 'Goal set', earned: !!goal, hint: 'Set a goal' },
-    { id: 'q', icon: '🥉', label: '25% saved', earned: !!gs && gs.progress >= 0.25, hint: 'Reach 25% of goal' },
-    { id: 'h', icon: '🥈', label: 'Halfway', earned: !!gs && gs.progress >= 0.5, hint: 'Reach 50% of goal' },
-    { id: 'full', icon: '🏆', label: 'Goal reached', earned: !!gs && gs.reached, hint: 'Reach 100%' },
-    { id: 'ns3', icon: '🔥', label: '3-day no-spend', earned: streak.best >= 3, hint: `Best: ${streak.best} days` },
-    { id: 'budget', icon: '🛡️', label: "Kept last month's budget", earned: !!budget && prevHad && prevSpent <= budget, hint: budget ? 'Stay under budget for a month' : 'Set a monthly budget' },
-  ];
 }
 
 // Rule-based coach, runs locally on the user's data.

@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { validateGoal, validateBudget, GOAL_NAME_MAX } from '../lib/validate.js';
 import { addDays, todayKey } from '../lib/dates.js';
 import { paiseToInput, formatINR } from '../lib/money.js';
-import { badges, coachTips, budgetStatus } from '../lib/finance.js';
+import { coachTips, budgetStatus } from '../lib/finance.js';
+import { BadgeGrid } from './Badges.jsx';
 import { GoalCard } from './Dashboard.jsx';
 import './GoalPanel.css';
 
@@ -130,9 +131,7 @@ function DataTools({ data, onImport, onSample, onReset, notify }) {
 
 export default function GoalPanel({ data, onSaveGoal, onRemoveGoal, onSaveBudget, onImport, onSample, onReset, notify }) {
   const [editing, setEditing] = useState(!data.goal);
-  const b = badges(data);
   const tips = coachTips(data);
-  const earned = b.filter((x) => x.earned).length;
 
   return (
     <div className="plan">
@@ -163,21 +162,7 @@ export default function GoalPanel({ data, onSaveGoal, onRemoveGoal, onSaveBudget
       </div>
 
       <div className="col">
-        <section className="card">
-          <div className="card-head">
-            <h2>Badges</h2>
-            <span className="muted small">{earned}/{b.length} earned</span>
-          </div>
-          <ul className="badges">
-            {b.map((x) => (
-              <li key={x.id} className={x.earned ? 'earned' : ''} title={x.earned ? 'Earned' : x.hint}>
-                <span className="b-icon" aria-hidden="true">{x.icon}</span>
-                <span className="b-label">{x.label}</span>
-                <span className="b-hint">{x.earned ? 'Earned ✓' : x.hint}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <BadgeGrid data={data} />
         <DataTools data={data} onImport={onImport} onSample={onSample} onReset={onReset} notify={notify} />
       </div>
     </div>

@@ -1,0 +1,15 @@
+.tour { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 4px 4px 0; }
+.tour-icon {
+  width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center;
+  font-size: 2.2rem; background: #eef9d6; margin-bottom: 4px;
+}
+.tour h3 { font-size: 1.3rem; }
+.tour p { color: var(--muted); max-width: 400px; min-height: 66px; }
+.tour-dots { display: flex; gap: 6px; margin: 6px 0; }
+.tour-dots button { width: 8px; height: 8px; border-radius: 99px; border: 0; padding: 0; background: #d9d4c8; transition: width 0.2s; }
+.tour-dots button.on { width: 22px; background: var(--brand); }
+.tour-actions { display: flex; align-items: center; gap: 8px; width: 100%; }
+.tour-actions .link { margin: 0 auto; }
+.tour-actions .btn.primary { margin-left: auto; min-width: 110px; }
+.tour-actions .link + .btn.primary { margin-left: 0; }
+.tour-count { min-height: 0 !important; }

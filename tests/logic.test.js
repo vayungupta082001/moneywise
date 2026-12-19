@@ -89,3 +89,80 @@ test('no-spend streak and inactivity alert', () => {
   assert.equal(noSpendStreak(entries, T).current, 5);
   assert.ok(buildAlerts({ entries, goal: null, budget: null }, T).some((a) => a.id === 'idle'));
 });
+
+import { badges, levelInfo, nextBadge } from '../src/lib/badges.js';
+import { dailyCheckIn, isReminderDue } from '../src/lib/notifications.js';
+
+test('badges and levels', () => {
+  const entries = [e('2026-12-17', 'in', 'pocket', 1500, 'Pocket money'), e('2026-12-18', 'out', 'food', 50), e(T, 'out', 'food', 20)];
+  const list = badges({ entries, goal: null, budget: null }, T);
+  const earned = list.filter((b) => b.earned).map((b) => b.id);
+  assert.ok(earned.includes('first'));
+  assert.ok(earned.includes('streak3'));
+  assert.ok(earned.includes('k1'));
+  assert.ok(!earned.includes('goalset'));
+  const info = levelInfo(list);
+  assert.equal(info.xp, 10 + 20 + 30);
+  assert.equal(info.level.name, 'Saver');
+  assert.ok(nextBadge(list));
+});
+
+test('daily check-in mentions the goal target and a missed day', () => {
+  const entries = [e('2026-12-01', 'in', 'pocket', 1000), e('2026-12-02', 'out', 'food', 100)];
+  const goal = { name: 'Headphones', target: 200000, date: addDays(T, 20) };
+  const note = dailyCheckIn({ entries, goal, budget: null }, T);
+  assert.match(note.text, /Save ₹55 today for Headphones \(20 days left\)/);
+  assert.match(note.text, /Nothing logged yesterday/);
+});
+
+test('browser reminder fires once, after the chosen time', () => {
+  const r = { enabled: true, push: true, time: '20:00' };
+  assert.equal(isReminderDue(r, '', new Date(2026, 11, 19, 19, 59)), false);
+  assert.equal(isReminderDue(r, '', new Date(2026, 11, 19, 20, 1)), true);
+  assert.equal(isReminderDue(r, '2026-12-19', new Date(2026, 11, 19, 21, 0)), false);
+  assert.equal(isReminderDue({ ...r, push: false }, '', new Date(2026, 11, 19, 21, 0)), false);
+});
+
+import { debtStatus, debtSummary, byPerson, validateDebt, validatePayment, dueReminders } from '../src/lib/debts.js';
+
+const debt = (person, direction, rupees, extra = {}) => ({
+  id: person + rupees, person, direction, amount: rupees * 100, date: '2026-12-01', due: '', note: '', settled: false, payments: [], createdAt: 0, ...extra,
+});
+
+test('debt status with part payments and due dates', () => {
+  const d = debt('Rohan', 'lent', 200, { due: '2026-12-17', payments: [{ id: 'p', amount: 5000, date: '2026-12-10' }] });
+  const s = debtStatus(d, T);
+  assert.equal(s.paid, 5000);
+  assert.equal(s.remaining, 15000);
+  assert.equal(s.overdue, true);
+  assert.equal(s.daysToDue, -2);
+  assert.equal(debtStatus({ ...d, payments: [{ id: 'q', amount: 20000, date: T }] }, T).settled, true);
+});
+
+test('summary and per-person net', () => {
+  const list = [debt('Rohan', 'lent', 200), debt('rohan', 'borrowed', 50), debt('Shop', 'borrowed', 40), debt('Ananya', 'lent', 100, { settled: true })];
+  const s = debtSummary(list, T);
+  assert.equal(s.owedToMe, 20000);
+  assert.equal(s.iOwe, 9000);
+  assert.equal(s.open, 3);
+  const people = byPerson(list, T);
+  assert.equal(people[0].person, 'Rohan');
+  assert.equal(people[0].net, 15000);
+});
+
+test('debt validation', () => {
+  const ok = { person: 'Rohan', direction: 'lent', amount: '200', date: T, due: '' };
+  assert.equal(validateDebt(ok, T).ok, true);
+  assert.ok(validateDebt({ ...ok, person: '  ' }, T).errors.person);
+  assert.ok(validateDebt({ ...ok, due: '2026-12-10' }, T).errors.due);
+  assert.ok(validateDebt({ ...ok, date: '2026-12-25' }, T).errors.date);
+  assert.ok(validateDebt({ ...ok, amount: '100', minAmount: 15000 }, T).errors.amount);
+  assert.equal(validatePayment('300', 20000).ok, false);
+  assert.equal(validatePayment('150.5', 20000).value, 15050);
+});
+
+test('due reminders read naturally', () => {
+  const r = dueReminders([debt('Rohan', 'lent', 200, { due: '2026-12-17' }), debt('Shop', 'borrowed', 40, { due: '2026-12-20' })], T);
+  assert.equal(r[0].text, 'Rohan owes you ₹200, which was due 2 days ago.');
+  assert.equal(r[1].text, 'You owe Shop ₹40, which is due tomorrow.');
+});

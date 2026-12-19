@@ -36,6 +36,11 @@ export function sampleData(today = todayKey()) {
     entries,
     goal: { name: 'Headphones', target: 5000 * 100, date: addDays(today, 40), createdAt: base },
     budget: 1500 * 100,
+    debts: [
+      { id: newId(), person: 'Rohan', direction: 'lent', amount: 200 * 100, date: addDays(today, -12), due: addDays(today, -2), note: 'Movie ticket', settled: false, createdAt: base - 3, payments: [{ id: newId(), amount: 50 * 100, date: addDays(today, -5) }] },
+      { id: newId(), person: 'Canteen uncle', direction: 'borrowed', amount: 40 * 100, date: addDays(today, -1), due: addDays(today, 1), note: 'Paid for lunch later', settled: false, createdAt: base - 2, payments: [] },
+      { id: newId(), person: 'Ananya', direction: 'borrowed', amount: 120 * 100, date: addDays(today, -20), due: '', note: 'Stationery', settled: true, createdAt: base - 4, payments: [{ id: newId(), amount: 120 * 100, date: addDays(today, -14) }] },
+    ],
     onboarded: true,
   };
 }
