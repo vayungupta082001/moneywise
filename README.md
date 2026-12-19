@@ -102,6 +102,10 @@ Deployed with GitHub Pages using the workflow in `.github/workflows/deploy.yml`.
 - Node.js test runner, Playwright (testing)
 - Google Fonts: Bricolage Grotesque, DM Sans
 - GitHub Pages (hosting)
+- Davinci Resolve - to edit video
+- OBS Studio to record video
+- Google Drive to upload video
+- VS Code to develop app
 
 No API keys or passwords are used. All sample data is made up.
 
