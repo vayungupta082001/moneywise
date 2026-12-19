@@ -16,6 +16,12 @@ import { badges, levelInfo } from './lib/badges.js';
 import { addNotes, dailyCheckIn, isReminderDue, makeNote, showBrowserNotification } from './lib/notifications.js';
 import './components/App.css';
 
+const TOUR_KEY = 'moneywise:tourSeen';
+
+function tourSeenBefore() {
+  try { return localStorage.getItem(TOUR_KEY) === '1'; } catch { return false; }
+}
+
 const TABS = [
   ['home', 'Home', '🏠'],
   ['history', 'History', '📒'],
@@ -44,6 +50,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const toastTimer = useRef(null);
+  const tourShown = useRef(false);
   const tick = useDayTick();
   const today = todayKey();
 
@@ -57,9 +64,12 @@ export default function App() {
 
   useEffect(() => {
     const onStorage = (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        try { setData(sanitize(JSON.parse(e.newValue))); } catch { /* ignore */ }
-      }
+      if (e.key !== STORAGE_KEY || !e.newValue) return;
+      try {
+        const incoming = sanitize(JSON.parse(e.newValue));
+        // Keep fields an older version in another tab doesn't know about
+        setData((d) => ({ ...d, ...incoming, tourSeen: d.tourSeen || incoming.tourSeen }));
+      } catch { /* ignore */ }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -113,13 +123,18 @@ export default function App() {
     );
   }, [data, setData, notify]);
 
-  // Show the guide once for new users
+  // Show the guide automatically once for new users (never more than once per visit)
   useEffect(() => {
-    if (data.onboarded && !data.tourSeen && !modal) queueMicrotask(() => setModal({ mode: 'help' }));
+    if (tourShown.current || !data.onboarded || data.tourSeen || modal || tourSeenBefore()) return;
+    tourShown.current = true;
+    queueMicrotask(() => setModal({ mode: 'help' }));
   }, [data.onboarded, data.tourSeen, modal]);
 
   const closeModal = () => {
-    if (modal?.mode === 'help' && !data.tourSeen) setData((d) => ({ ...d, tourSeen: true }));
+    if (modal?.mode === 'help') {
+      try { localStorage.setItem(TOUR_KEY, '1'); } catch { /* ignore */ }
+      if (!data.tourSeen) setData((d) => ({ ...d, tourSeen: true }));
+    }
     if (modal?.mode === 'notifications') setData((d) => ({ ...d, inbox: d.inbox.map((n) => ({ ...n, read: true })) }));
     setModal(null);
   };
