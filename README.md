@@ -2,8 +2,8 @@
 
 A pocket money and savings tracker for students, built for IAIB 2026 (BUILD - Financial Literacy).
 
-**Live app:** <add link>
-**Demo video:** <add link>
+**Live app:** https://vayungupta082001.github.io/moneywise/
+**Demo video:** https://drive.google.com/file/d/1j4Dsm3Brmsb-DKZCaNhc0nejUuXLk9BG/view?usp=sharing
 
 MoneyWise lets you log money you receive and spend, shows where it goes, and tells you how much to save each day to reach a goal by a set date. There's no login and nothing is sent to a server. All data is saved in your browser.
 
